@@ -1,0 +1,100 @@
+HQ CALLING - INSTALLATION GUIDE
+
+The mod cannot create a voice by itself. The helper program in this folder does it.
+It must run on the same machine as the game server. Players only need the mod.
+
+You need:
+- Linux with systemd and sudo, or 64-bit Windows
+- 64-bit Python, version 3.9 to 3.13
+- internet access during the installation
+- one open TCP port: 18765
+
+
+1A. INSTALL THE HELPER ON LINUX
+
+Copy this folder to the server and run:
+
+    sudo bash /path/to/HQCalling_Server/install.sh
+
+It should finish with "helper answers: ok". The helper then starts by itself with the server.
+If it asks for python3-venv (Debian, Ubuntu): sudo apt install python3-venv, then run it again.
+
+    See if it runs:  systemctl status hq-calling
+    See its log:     journalctl -u hq-calling -n 50
+    Restart it:      sudo systemctl restart hq-calling
+
+
+1B. OR RUN THE HELPER ON WINDOWS
+
+1. Open a command window in this folder and run:
+
+    py -m pip install "piper-tts>=1.9,<2"
+
+2. Download these two files into this folder:
+
+    https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/joe/medium/en_US-joe-medium.onnx
+    https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/joe/medium/en_US-joe-medium.onnx.json
+
+3. Start it, and leave the window open while the game server runs:
+
+    py hq_calling.py
+
+It should say "ready on 0.0.0.0:18765".
+
+
+2. OPEN THE PORT
+
+Open TCP port 18765 in the server's firewall, and forward it on the router if there is one.
+Then open this address from another network, for example a phone on mobile data:
+
+    http://YOUR_SERVER_IP:18765/health
+
+It should show: ok
+
+
+3. SET UP THE MOD
+
+1. Add HQ Calling to the server's mods and start the server.
+2. Join, log in as admin and type in chat:   #hq US test
+   Nothing is heard yet. This creates the settings file HQCalling.json in the server's profile folder.
+   To find it on Linux:   sudo find / -name HQCalling.json 2>/dev/null
+3. Put your server's public address in it, and keep the / at the end:
+
+    {"helperUrl":"http://127.0.0.1:18765/","playerUrl":"http://YOUR_SERVER_IP:18765/"}
+
+No restart is needed.
+
+
+4. TRY IT
+
+Join the US side with a radio that is on and set to the main frequency, then type:
+
+    #hq US All units, move to the northern bridge
+
+
+IF NOTHING IS HEARD
+
+Look for "HQ Calling" in the server's log and in the player's log.
+
+"set playerUrl in HQCalling.json"       Step 3 is not done.
+"the helper program did not answer"     The helper is not running, or not on the same machine.
+"download failed"                       The player cannot reach the port, or playerUrl is wrong.
+"playing ..."                           It was played. Check the game's sound volume.
+No message at all on the player's side  Wrong side, no radio, radio off, or another frequency.
+
+Game server in Docker: 127.0.0.1 is the container itself, so the helper is not found there.
+Run the container with host networking, or run the helper inside the same container.
+
+
+GOOD TO KNOW
+
+- Only the machine itself can ask the helper for a new message. Everyone else can only download finished ones.
+- The helper keeps the last 20 messages in memory and saves none of them to disk.
+- Texts longer than about 1200 letters are refused.
+
+
+REMOVE THE HELPER (LINUX)
+
+    sudo systemctl disable --now hq-calling
+    sudo rm -r /etc/systemd/system/hq-calling.service /opt/hq-calling
+    sudo systemctl daemon-reload
