@@ -1,6 +1,6 @@
 # HQ Calling: voice helper
 
-Helper program for the Arma Reforger mod **HQ Calling**. An admin types an order in chat, and everyone on that side with a radio on the main frequency hears it spoken over the radio.
+Helper program for the Arma Reforger mod **HQ Calling**. A Game Master or admin writes an order, and everyone on that side with a radio on the main frequency hears it spoken over the radio.
 
 The mod cannot create a voice by itself. This program does it, on the same machine as your game server, using [Piper](https://github.com/OHF-Voice/piper1-gpl). Players only need the mod.
 
@@ -16,7 +16,7 @@ The mod cannot create a voice by itself. This program does it, on the same machi
 2. Open TCP port **18765**.
 3. Add the mod to the server, log in as admin and type `#hq US test` in chat.
 4. Set `playerUrl` in `HQCalling.json`, in the server's profile folder, to `http://YOUR_SERVER_IP:18765/`.
-5. Type `#hq US All units, move to the northern bridge`.
+5. Type `#hq US All units, move to the northern bridge`, or place an **HQ order (voice)** task as Game Master.
 
 Windows, troubleshooting and removal: see [INSTALL.txt](INSTALL.txt).
 
